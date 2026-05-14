@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🏏 Cricket Commentary</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00c853;
+    --green-dark: #007c32;
+    --green-glow: #00ff6a22;
+    --bg: #070d07;
+    --surface: #0f180f;
+    --surface2: #162016;
+    --border: #1a281a;
+    --text: #e8f5e8;
+    --muted: #5a7a5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, #00c85312 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--green-dark);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px #00000060;
+  }
+  .header-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--green);
+  }
+  .header-logo span { color: var(--text); }
+
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 0%,100%{ opacity:1; } 50%{ opacity:0.2; } }
+
+  /* SCORE BAR */
+  .score-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .score-bar::-webkit-scrollbar { display: none; }
+  .score-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .score-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--green);
+    line-height: 1;
+  }
+  .score-lbl { font-size: 9px; font-weight: 800; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .score-divider { width: 1px; height: 36px; background: var(--border); flex-shrink: 0; }
+  .score-edit {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* NOW PLAYING */
+  .now-playing {
+    background: var(--green-dark);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    transition: all 0.3s;
+  }
+  .now-playing.hidden { display: none; }
+  .np-wave {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .np-bar {
+    width: 3px;
+    background: var(--green);
+    border-radius: 2px;
+    animation: wave 0.8s infinite ease-in-out;
+  }
+  .np-bar:nth-child(1){ height:8px; animation-delay:0s; }
+  .np-bar:nth-child(2){ height:16px; animation-delay:0.1s; }
+  .np-bar:nth-child(3){ height:12px; animation-delay:0.2s; }
+  .np-bar:nth-child(4){ height:20px; animation-delay:0.3s; }
+  .np-bar:nth-child(5){ height:10px; animation-delay:0.4s; }
+  @keyframes wave {
+    0%,100%{ transform:scaleY(0.4); }
+    50%{ transform:scaleY(1); }
+  }
+  .np-text { font-size: 13px; font-weight: 700; color: var(--green); flex: 1; }
+  .np-urdu { font-size: 12px; color: rgba(255,255,255,0.7); direction: rtl; }
+
+  /* MAIN CONTENT */
+  .main { padding: 16px; }
+
+  /* SECTION */
+  .section { margin-bottom: 24px; }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* BUTTON GRIDS */
+  .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+  /* COMMENTARY BUTTON */
+  .comm-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 0;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 80px;
+    width: 100%;
+  }
+  .comm-btn:active { transform: scale(0.94); }
+  .comm-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .comm-btn:active::after { opacity: 1; }
+  .comm-btn.playing { animation: btnPulse 0.3s ease; }
+  @keyframes btnPulse {
+    0%{ transform:scale(1); }
+    50%{ transform:scale(0.93); }
+    100%{ transform:scale(1); }
+  }
+
+  .comm-btn .b-emoji { font-size: 26px; display: block; }
+  .comm-btn .b-title { font-size: 13px; font-weight: 900; display: block; }
+  .comm-btn .b-urdu { font-size: 10px; opacity: 0.8; display: block; direction: rtl; }
+  .comm-btn .b-count {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(0,0,0,0.3);
+    color: rgba(255,255,255,0.9);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+
+  /* BUTTON STYLES */
+  .btn-six { background: linear-gradient(135deg, #e65100, #ff6d00); color: #fff; box-shadow: 0 4px 20px #ff6d0040; }
+  .btn-four { background: linear-gradient(135deg, #f9a825, #ffd600); color: #000; box-shadow: 0 4px 20px #ffd60040; }
+  .btn-wicket { background: linear-gradient(135deg, #b71c1c, #f44336); color: #fff; box-shadow: 0 4px 20px #f4433640; }
+  .btn-out { background: linear-gradient(135deg, #880e4f, #e91e63); color: #fff; box-shadow: 0 4px 20px #e91e6340; }
+  .btn-dot { background: linear-gradient(135deg, #1a2a1a, #2a3a2a); color: var(--text); border: 1px solid var(--border); }
+  .btn-single { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; }
+  .btn-double { background: linear-gradient(135deg, #2e7d32, #43a047); color: #fff; }
+  .btn-triple { background: linear-gradient(135deg, #388e3c, #66bb6a); color: #fff; }
+  .btn-wide { background: linear-gradient(135deg, #0d47a1, #1976d2); color: #fff; box-shadow: 0 4px 15px #1976d230; }
+  .btn-noball { background: linear-gradient(135deg, #4a148c, #7b1fa2); color: #fff; box-shadow: 0 4px 15px #7b1fa230; }
+  .btn-crowd { background: linear-gradient(135deg, #37474f, #546e7a); color: #fff; }
+  .btn-start { background: linear-gradient(135deg, #00695c, #00c853); color: #fff; box-shadow: 0 4px 20px #00c85340; }
+  .btn-fifty { background: linear-gradient(135deg, #f57f17, #ffb300); color: #000; box-shadow: 0 4px 20px #ffb30040; }
+  .btn-hundred { background: linear-gradient(135deg, #b8860b, #ffd700); color: #000; box-shadow: 0 4px 20px #ffd70050; }
+  .btn-custom { background: linear-gradient(135deg, #1a1a2e, #16213e); color: var(--text); border: 1px solid #29b6f6; }
+
+  /* NO CLIPS WARNING */
+  .no-clips {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .no-clips a { color: var(--green); text-decoration: none; font-weight: 700; }
+
+  /* VOLUME CONTROL */
+  .volume-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .volume-bar label { font-size: 13px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+  input[type=range] {
+    flex: 1;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+  .vol-val { font-size: 13px; font-weight: 800; color: var(--green); flex-shrink: 0; min-width: 36px; text-align: right; }
+
+  /* STOP BTN */
+  .stop-btn {
+    width: 100%;
+    background: #ff444422;
+    border: 1px solid #ff444433;
+    color: #ff6666;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.15s;
+  }
+  .stop-btn:active { background: #ff444433; }
+
+  /* SCORE MODAL */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-bg.hidden { display: none; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .modal h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: var(--green);
+    margin-bottom: 20px;
+  }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .modal-field label { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 1px; display: block; margin-bottom: 4px; }
+  .modal-field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    outline: none;
+    text-align: center;
+  }
+  .modal-field input:focus { border-color: var(--green); }
+  .modal-save {
+    width: 100%;
+    background: var(--green);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* RIPPLE */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: scale(0);
+    animation: ripple 0.5s linear;
+    pointer-events: none;
+  }
+  @keyframes ripple { to{ transform:scale(4); opacity:0; } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">🏏 <span>CRICKET</span> COMM</div>
+  <div class="live-dot"><div class="dot"></div> LIVE</div>
+</div>
+
+<!-- SCORE BAR -->
+<div class="score-bar">
+  <div class="score-item">
+    <div class="score-val" id="sc-runs">0</div>
+    <div class="score-lbl">Runs</div>
+  </div>
+  <div class="score-divider"></div>
+  <div class="score-item">
+    <div class="score-val" id="sc-wkts">0</div>
+    <div class="score-lbl">Wkts</div>
+  </div>
+  <div class="score-divider"></div>
+  <div class="score-item">
+    <div class="score-val" id="sc-overs">0.0</div>
+    <div class="score-lbl">Overs</div>
+  </div>
+  <div class="score-divider"></div>
+  <div class="score-item">
+    <div class="score-val" id="sc-rr">0.0</div>
+    <div class="score-lbl">RR</div>
+  </div>
+  <div class="score-divider"></div>
+  <button class="score-edit" onclick="openModal()">✏️ Edit</button>
+</div>
+
+<!-- NOW PLAYING -->
+<div class="now-playing hidden" id="nowPlaying">
+  <div class="np-wave">
+    <div class="np-bar"></div>
+    <div class="np-bar"></div>
+    <div class="np-bar"></div>
+    <div class="np-bar"></div>
+    <div class="np-bar"></div>
+  </div>
+  <div style="flex:1;">
+    <div class="np-text" id="npTitle">Playing...</div>
+    <div class="np-urdu" id="npUrdu"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- VOLUME -->
+  <div class="volume-bar">
+    <label>🔊 Volume</label>
+    <input type="range" min="0" max="100" value="80" id="volSlider" oninput="setVolume(this.value)">
+    <span class="vol-val" id="volVal">80%</span>
+  </div>
+
+  <!-- BIG MOMENTS -->
+  <div class="section">
+    <div class="section-title" style="color:#ff6d00;">💥 BATTING</div>
+    <div class="btn-grid-2" style="margin-bottom:10px;">
+      <button class="comm-btn btn-six" onclick="play('six', this)">
+        <span class="b-emoji">💥</span>
+        <span class="b-title">SIX!</span>
+        <span class="b-urdu">چھکا!</span>
+        <span class="b-count" id="cnt-six">0</span>
+      </button>
+      <button class="comm-btn btn-four" onclick="play('four', this)">
+        <span class="b-emoji">🔥</span>
+        <span class="b-title">FOUR!</span>
+        <span class="b-urdu">چوکا!</span>
+        <span class="b-count" id="cnt-four">0</span>
+      </button>
+    </div>
+    <div class="btn-grid-4">
+      <button class="comm-btn btn-single" style="min-height:60px;" onclick="play('single', this)">
+        <span class="b-emoji" style="font-size:18px;">1️⃣</span>
+        <span class="b-title" style="font-size:11px;">Single</span>
+        <span class="b-count" id="cnt-single">0</span>
+      </button>
+      <button class="comm-btn btn-double" style="min-height:60px;" onclick="play('double', this)">
+        <span class="b-emoji" style="font-size:18px;">2️⃣</span>
+        <span class="b-title" style="font-size:11px;">Double</span>
+        <span class="b-count" id="cnt-double">0</span>
+      </button>
+      <button class="comm-btn btn-triple" style="min-height:60px;" onclick="play('triple', this)">
+        <span class="b-emoji" style="font-size:18px;">3️⃣</span>
+        <span class="b-title" style="font-size:11px;">Triple</span>
+        <span class="b-count" id="cnt-triple">0</span>
+      </button>
+      <button class="comm-btn btn-dot" style="min-height:60px;" onclick="play('dot', this)">
+        <span class="b-emoji" style="font-size:18px;">⚫</span>
+        <span class="b-title" style="font-size:11px;">Dot</span>
+        <span class="b-count" id="cnt-dot">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- WICKETS -->
+  <div class="section">
+    <div class="section-title" style="color:#f44336;">🎯 WICKETS</div>
+    <div class="btn-grid-3">
+      <button class="comm-btn btn-wicket" onclick="play('wicket', this)">
+        <span class="b-emoji">🎯</span>
+        <span class="b-title">WICKET!</span>
+        <span class="b-urdu">آؤٹ!</span>
+        <span class="b-count" id="cnt-wicket">0</span>
+      </button>
+      <button class="comm-btn btn-out" style="min-height:70px;" onclick="play('bowled', this)">
+        <span class="b-emoji" style="font-size:22px;">🏏</span>
+        <span class="b-title" style="font-size:11px;">Bowled</span>
+        <span class="b-urdu" style="font-size:9px;">بولڈ</span>
+        <span class="b-count" id="cnt-bowled">0</span>
+      </button>
+      <button class="comm-btn btn-out" style="min-height:70px;" onclick="play('caught', this)">
+        <span class="b-emoji" style="font-size:22px;">🫳</span>
+        <span class="b-title" style="font-size:11px;">Caught!</span>
+        <span class="b-urdu" style="font-size:9px;">کیچ!</span>
+        <span class="b-count" id="cnt-caught">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="section">
+    <div class="section-title" style="color:#29b6f6;">📢 EVENTS</div>
+    <div class="btn-grid-3" style="margin-bottom:10px;">
+      <button class="comm-btn btn-wide" style="min-height:70px;" onclick="play('wide', this)">
+        <span class="b-emoji" style="font-size:22px;">↔️</span>
+        <span class="b-title" style="font-size:11px;">Wide</span>
+        <span class="b-urdu" style="font-size:9px;">وائیڈ</span>
+        <span class="b-count" id="cnt-wide">0</span>
+      </button>
+      <button class="comm-btn btn-noball" style="min-height:70px;" onclick="play('noball', this)">
+        <span class="b-emoji" style="font-size:22px;">🚫</span>
+        <span class="b-title" style="font-size:11px;">No Ball</span>
+        <span class="b-urdu" style="font-size:9px;">نو بال</span>
+        <span class="b-count" id="cnt-noball">0</span>
+      </button>
+      <button class="comm-btn btn-crowd" style="min-height:70px;" onclick="play('crowd', this)">
+        <span class="b-emoji" style="font-size:22px;">👥</span>
+        <span class="b-title" style="font-size:11px;">Crowd</span>
+        <span class="b-urdu" style="font-size:9px;">تالیاں</span>
+        <span class="b-count" id="cnt-crowd">0</span>
+      </button>
+    </div>
+    <div class="btn-grid-2">
+      <button class="comm-btn btn-start" onclick="play('start', this)">
+        <span class="b-emoji">🏟️</span>
+        <span class="b-title">MATCH START</span>
+        <span class="b-urdu">میچ شروع</span>
+        <span class="b-count" id="cnt-start">0</span>
+      </button>
+      <button class="comm-btn btn-fifty" onclick="play('fifty', this)">
+        <span class="b-emoji">🥇</span>
+        <span class="b-title">FIFTY!</span>
+        <span class="b-urdu">پچاس رنز!</span>
+        <span class="b-count" id="cnt-fifty">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MILESTONES -->
+  <div class="section">
+    <div class="section-title" style="color:#ffd700;">🏆 MILESTONES</div>
+    <div class="btn-grid-2">
+      <button class="comm-btn btn-hundred" style="min-height:90px;" onclick="play('hundred', this)">
+        <span class="b-emoji" style="font-size:32px;">💯</span>
+        <span class="b-title" style="font-size:15px;">CENTURY!</span>
+        <span class="b-urdu">سنچری!</span>
+        <span class="b-count" id="cnt-hundred">0</span>
+      </button>
+      <button class="comm-btn btn-custom" style="min-height:90px;" onclick="play('other', this)">
+        <span class="b-emoji" style="font-size:32px;">🎙️</span>
+        <span class="b-title" style="font-size:15px;">CUSTOM</span>
+        <span class="b-urdu">کوئی بھی</span>
+        <span class="b-count" id="cnt-other">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- UPLOADED CLIPS SECTION -->
+  <div class="section" id="customSection">
+    <div class="section-title" style="color:var(--green);">🎵 MY CLIPS</div>
+    <div id="customClipsList"></div>
+  </div>
+
+  <!-- STOP -->
+  <button class="stop-btn" onclick="stopAudio()">⏹ STOP AUDIO</button>
+  <div style="height:24px;"></div>
+
+</div><!-- /main -->
+
+<!-- SCORE MODAL -->
+<div class="modal-bg hidden" id="modalBg" onclick="closeModal(event)">
+  <div class="modal">
+    <h3>✏️ SCORE UPDATE</h3>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>RUNS</label>
+        <input type="number" id="m-runs" value="0" min="0">
+      </div>
+      <div class="modal-field">
+        <label>WICKETS</label>
+        <input type="number" id="m-wkts" value="0" min="0" max="10">
+      </div>
+      <div class="modal-field">
+        <label>OVERS</label>
+        <input type="number" id="m-overs" value="0" min="0" step="0.1">
+      </div>
+      <div class="modal-field">
+        <label>TARGET</label>
+        <input type="number" id="m-target" value="0" min="0">
+      </div>
+    </div>
+    <button class="modal-save" onclick="saveScore()">✅ SAVE SCORE</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────
+let clips = JSON.parse(localStorage.getItem('cc_clips') || '[]');
+let currentAudio = null;
+let volume = 0.8;
+let counts = {};
+
+const catMap = {
+  six: 'six', four: 'four', single: 'single', double: 'double',
+  triple: 'triple', dot: 'dot', wicket: 'wicket', bowled: 'wicket',
+  caught: 'wicket', wide: 'event', noball: 'event', crowd: 'crowd',
+  start: 'event', fifty: 'event', hundred: 'event', other: 'other'
+};
+
+const fallbackNames = {
+  six: 'چھکا! کیا زبردست شاٹ تھا!',
+  four: 'چوکا! گیند باؤنڈری پار',
+  wicket: 'آؤٹ! وکٹ گر گئی!',
+  bowled: 'بولڈ! سٹمپ اڑ گئے!',
+  caught: 'کیچ! شاندار کیچ!',
+  wide: 'وائیڈ! ایک extra run',
+  noball: 'نو بال!',
+  crowd: 'تماشائیوں کی تالیاں',
+  start: 'میچ شروع ہوتا ہے!',
+  fifty: 'پچاس رنز! شاندار!',
+  hundred: 'سنچری! تاریخی لمحہ!',
+  single: 'ایک رن',
+  double: 'دو رن',
+  triple: 'تین رن',
+  dot: 'ڈاٹ بال',
+  other: 'کمنٹری'
+};
+
+// ─── PLAY ──────────────────────────────────────────────────
+function play(type, btn) {
+  const cat = catMap[type] || 'other';
+  const matching = clips.filter(c => c.cat === cat);
+
+  // Ripple effect
+  addRipple(btn);
+
+  // Count
+  counts[type] = (counts[type] || 0) + 1;
+  const countEl = document.getElementById('cnt-' + type);
+  if (countEl) countEl.textContent = counts[type];
+
+  // Button animation
+  btn.classList.add('playing');
+  setTimeout(() => btn.classList.remove('playing'), 300);
+
+  if (matching.length === 0) {
+    showNowPlaying('⚠️ No clip — Add in Admin Panel', fallbackNames[type] || '');
+    return;
+  }
+
+  // Random clip
+  const clip = matching[Math.floor(Math.random() * matching.length)];
+
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+
+  const audio = new Audio(clip.data);
+  audio.volume = volume;
+  audio.onended = () => hideNowPlaying();
+  audio.play().catch(() => {});
+  currentAudio = audio;
+
+  showNowPlaying(clip.name, clip.urdu || fallbackNames[type] || '');
+}
+
+function stopAudio() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+    hideNowPlaying();
+  }
+}
+
+// ─── NOW PLAYING ───────────────────────────────────────────
+function showNowPlaying(title, urdu) {
+  const np = document.getElementById('nowPlaying');
+  document.getElementById('npTitle').textContent = title;
+  document.getElementById('npUrdu').textContent = urdu;
+  np.classList.remove('hidden');
+}
+function hideNowPlaying() {
+  document.getElementById('nowPlaying').classList.add('hidden');
+}
+
+// ─── RIPPLE ────────────────────────────────────────────────
+function addRipple(btn) {
+  const r = document.createElement('span');
+  r.className = 'ripple';
+  r.style.width = r.style.height = btn.offsetWidth + 'px';
+  r.style.left = '0'; r.style.top = '0';
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+// ─── VOLUME ────────────────────────────────────────────────
+function setVolume(v) {
+  volume = v / 100;
+  document.getElementById('volVal').textContent = v + '%';
+  if (currentAudio) currentAudio.volume = volume;
+}
+
+// ─── SCORE ─────────────────────────────────────────────────
+let score = { runs: 0, wkts: 0, overs: 0, target: 0 };
+
+function openModal() {
+  document.getElementById('m-runs').value = score.runs;
+  document.getElementById('m-wkts').value = score.wkts;
+  document.getElementById('m-overs').value = score.overs;
+  document.getElementById('m-target').value = score.target;
+  document.getElementById('modalBg').classList.remove('hidden');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modalBg'))
+    document.getElementById('modalBg').classList.add('hidden');
+}
+function saveScore() {
+  score.runs = +document.getElementById('m-runs').value || 0;
+  score.wkts = +document.getElementById('m-wkts').value || 0;
+  score.overs = +document.getElementById('m-overs').value || 0;
+  score.target = +document.getElementById('m-target').value || 0;
+  updateScoreBar();
+  document.getElementById('modalBg').classList.add('hidden');
+}
+function updateScoreBar() {
+  document.getElementById('sc-runs').textContent = score.runs;
+  document.getElementById('sc-wkts').textContent = score.wkts;
+  document.getElementById('sc-overs').textContent = score.overs;
+  const rr = score.overs > 0 ? (score.runs / score.overs).toFixed(1) : '0.0';
+  document.getElementById('sc-rr').textContent = rr;
+}
+
+// ─── CUSTOM CLIPS ──────────────────────────────────────────
+function renderCustomClips() {
+  const el = document.getElementById('customClipsList');
+  if (!clips.length) {
+    el.innerHTML = `<div class="no-clips">
+      ابھی کوئی clip اپلوڈ نہیں ہوئی ہے۔<br>
+      Admin Panel سے آواز اپلوڈ کریں پھر یہاں نظر آئے گی۔
+    </div>`;
+    return;
+  }
+  // Group by category
+  const cats = {};
+  clips.forEach(c => { if (!cats[c.cat]) cats[c.cat] = []; cats[c.cat].push(c); });
+
+  const catEmoji = { six:'💥', four:'🔥', wicket:'🎯', event:'📢', crowd:'👥', other:'🎵' };
+
+  el.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+    ${clips.length} clips loaded from Admin Panel ✅
+  </div>` + Object.entries(cats).map(([cat, cs]) => `
+    <div style="margin-bottom:10px;">
+      <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:6px;">${catEmoji[cat]||'🎵'} ${cat.toUpperCase()} (${cs.length} clips)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${cs.map(c => `
+          <button onclick="playDirect('${c.id}')" style="
+            background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+            padding:6px 12px;color:var(--text);font-size:12px;font-weight:700;
+            cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.15s;
+          " onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border)'">
+            ▶ ${c.name}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function playDirect(id) {
+  const clip = clips.find(c => String(c.id) === String(id));
+  if (!clip) return;
+  if (currentAudio) { currentAudio.pause(); }
+  const audio = new Audio(clip.data);
+  audio.volume = volume;
+  audio.onended = () => hideNowPlaying();
+  audio.play().catch(() => {});
+  currentAudio = audio;
+  showNowPlaying(clip.name, clip.urdu || '');
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+renderCustomClips();
+updateScoreBar();
+
+// Reload clips if admin updated them
+window.addEventListener('focus', () => {
+  clips = JSON.parse(localStorage.getItem('cc_clips') || '[]');
+  renderCustomClips();
+});
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>

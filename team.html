@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cricket Companion">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#060c06">
+<title>Team Dashboard — Cricket Companion</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.team-bar{background:linear-gradient(90deg,#001a2a,#002a3a);border-bottom:2px solid var(--blue);padding:10px 16px;display:flex;align-items:center;gap:10px;max-width:480px;margin:0 auto;}
+.team-label{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--blue);}
+.box{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+.match-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.mc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.mc-teams{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;}
+.mc-score{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--g1);text-align:center;margin:8px 0;}
+.mc-meta{font-size:11px;color:var(--muted);text-align:center;}
+
+.player-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.player-toggle:last-child{border:none;}
+.pt-name{font-size:13px;font-weight:700;}
+.pt-role{font-size:11px;color:var(--muted);}
+.pt-check{width:22px;height:22px;border-radius:6px;background:var(--s2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0;transition:all .15s;}
+.pt-check.checked{background:var(--g3);border-color:var(--g2);color:var(--g1);}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-logo" onclick="location.href='index.html'">
+      <div class="ball">🏏</div>TEAM
+    </div>
+    <div class="topbar-right"><div class="user-chip" id="userChip"></div></div>
+  </div>
+  <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showTab('home')" id="t-home"><span class="ti">🏠</span><span class="tl">Home</span></div>
+      <div class="nav-tab" onclick="showTab('fixtures')" id="t-fixtures"><span class="ti">📅</span><span class="tl">Fixtures</span></div>
+      <div class="nav-tab" onclick="showTab('lineup')" id="t-lineup"><span class="ti">📋</span><span class="tl">Lineup</span></div>
+      <div class="nav-tab" onclick="showTab('players')" id="t-players"><span class="ti">👥</span><span class="tl">Players</span></div>
+      <div class="nav-tab" onclick="showTab('commentary')" id="t-commentary"><span class="ti">🎙️</span><span class="tl">Comm.</span></div>
+    </div>
+</div>
+
+<div id="tabContent" style="padding-bottom:80px">
+
+  <!-- HOME -->
+  <div class="page tab-page active" id="tab-home">
+    <div class="page-content">
+      <div class="team-bar"><span style="font-size:22px">🏏</span><span class="team-label" id="teamTitle">TEAM PANEL</span></div>
+      <div style="height:16px"></div>
+      <div class="section-head">🏏 NEXT MATCH</div>
+      <div id="nextMatch"></div>
+      <div class="section-head">📊 TEAM STATS</div>
+      <div class="box">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center">
+          <div><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--g1)" id="ts-p">0</div><div style="font-size:10px;color:var(--muted);font-weight:800">PLAYED</div></div>
+          <div><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--g1)" id="ts-w">0</div><div style="font-size:10px;color:var(--muted);font-weight:800">WON</div></div>
+          <div><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--yellow)" id="ts-pts">0</div><div style="font-size:10px;color:var(--muted);font-weight:800">POINTS</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXTURES -->
+  <div class="page tab-page" id="tab-fixtures">
+    <div class="page-content">
+      <div class="section-head">📅 MY FIXTURES</div>
+      <div id="myFixtures"></div>
+    </div>
+  </div>
+
+  <!-- LINEUP -->
+  <div class="page tab-page" id="tab-lineup">
+    <div class="page-content">
+      <div class="section-head">📋 PLAYING XI</div>
+      <div class="box">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px">اپنی team کے 11 کھلاڑی منتخب کریں</p>
+        <div id="lineupPlayers"></div>
+        <div id="lineupCount" style="margin-top:10px;font-size:12px;color:var(--muted);text-align:center"></div>
+        <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="saveLineup()">✅ Save Lineup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div class="page tab-page" id="tab-players">
+    <div class="page-content">
+      <div class="section-head">👥 ADD PLAYER</div>
+      <div class="box">
+        <div class="form-group"><label class="form-label">Player Name</label><input class="form-input" id="pn-name" placeholder="Player name"></div>
+        <div class="form-group"><label class="form-label">Role</label>
+          <select class="form-select" id="pn-role"><option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket-keeper</option></select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addMyPlayer()">➕ Add Player</button>
+      </div>
+      <div class="section-head">👥 MY PLAYERS</div>
+      <div id="myPlayers"></div>
+    </div>
+  </div>
+
+  <!-- COMMENTARY -->
+  <div class="page tab-page" id="tab-commentary">
+    <div style="height:calc(100vh - 130px)">
+      <iframe src="commentary.html" style="width:100%;height:100%;border:none"></iframe>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <div class="bn-item active" onclick="showTab('home')" id="b-home"><span class="bni">🏠</span>Home</div>
+    <div class="bn-item" onclick="showTab('fixtures')" id="b-fixtures"><span class="bni">📅</span>Fixtures</div>
+    <div class="bn-item" onclick="showTab('lineup')" id="b-lineup"><span class="bni">📋</span>Lineup</div>
+    <div class="bn-item" onclick="showTab('players')" id="b-players"><span class="bni">👥</span>Players</div>
+    <div class="bn-item" onclick="showTab('commentary')" id="b-commentary"><span class="bni">🎙️</span>Comm.</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+if(!App.requireRole(['admin','organizer','team'])){}
+const u=App.getCurrentUser();
+const myTeam=u?.teamName||'';
+if(u){
+  document.getElementById('userChip').innerHTML=`<div class="user-avatar">🏏</div><span>${u.name}</span><button class="btn btn-danger btn-sm" onclick="App.logout()" style="margin-left:4px;padding:4px 8px;font-size:10px">Exit</button>`;
+  document.getElementById('teamTitle').textContent=myTeam||'TEAM PANEL';
+}
+let selectedPlayers=new Set();
+
+function showTab(name){
+  document.querySelectorAll('.page.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('tab-'+name)?.classList.add('active');
+  document.getElementById('t-'+name)?.classList.add('active');
+  document.getElementById('b-'+name)?.classList.add('active');
+  if(name==='home')renderHome();
+  if(name==='fixtures')renderFixtures();
+  if(name==='lineup')renderLineup();
+  if(name==='players')renderMyPlayers();
+}
+
+function renderHome(){
+  // Next match
+  const next=App.getMatches().filter(m=>(m.team1===myTeam||m.team2===myTeam)&&m.status==='upcoming')[0];
+  const nm=document.getElementById('nextMatch');
+  if(next){
+    nm.innerHTML=`<div class="match-card fade-in">
+      <div class="mc-header"><div class="mc-teams">${next.team1} vs ${next.team2}</div><span class="badge badge-blue">Upcoming</span></div>
+      <div style="font-size:12px;color:var(--muted)">📅 ${next.date||'TBD'} · 📍 ${next.venue||'Local Ground'} · ⚾ ${next.overs} overs</div>
+    </div>`;
+  } else {
+    const live=App.getMatches().find(m=>(m.team1===myTeam||m.team2===myTeam)&&m.status==='live');
+    if(live){
+      nm.innerHTML=`<div class="match-card fade-in">
+        <div class="mc-header"><span class="live-pill"><span class="live-dot"></span>LIVE</span></div>
+        <div class="mc-teams" style="text-align:center">${live.team1} vs ${live.team2}</div>
+        <div class="mc-score">${live.score?.runs1||0}/${live.score?.wkts1||0}</div>
+        <div class="mc-meta">${live.score?.overs||'0.0'} overs</div>
+      </div>`;
+    } else {
+      nm.innerHTML=`<div class="empty"><span class="empty-icon">📅</span><p>کوئی upcoming match نہیں</p></div>`;
+    }
+  }
+  // Stats
+  const myMatches=App.getMatches().filter(m=>m.team1===myTeam||m.team2===myTeam);
+  const played=myMatches.filter(m=>m.status==='completed').length;
+  const won=myMatches.filter(m=>m.winner===myTeam).length;
+  document.getElementById('ts-p').textContent=played;
+  document.getElementById('ts-w').textContent=won;
+  document.getElementById('ts-pts').textContent=won*2;
+}
+
+function renderFixtures(){
+  const matches=App.getMatches().filter(m=>m.team1===myTeam||m.team2===myTeam);
+  const statusBadge={live:'badge-red',upcoming:'badge-blue',completed:'badge-gray'};
+  document.getElementById('myFixtures').innerHTML=matches.map(m=>`
+    <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+      <div style="flex:1"><div style="font-weight:700">${m.team1} vs ${m.team2}</div><div style="font-size:11px;color:var(--muted)">${m.date||'TBD'} · ${m.venue||'Local'}</div>${m.result?`<div style="font-size:11px;color:var(--g1)">${m.result}</div>`:''}</div>
+      <span class="badge ${statusBadge[m.status]||'badge-gray'}">${m.status}</span>
+    </div>`).join('')||`<div class="empty"><span class="empty-icon">📅</span><p>کوئی fixture نہیں</p></div>`;
+}
+
+function renderLineup(){
+  const players=App.getPlayers().filter(p=>p.team===myTeam);
+  if(!players.length){document.getElementById('lineupPlayers').innerHTML=`<p style="color:var(--muted);font-size:13px;text-align:center">پہلے Players tab میں کھلاڑی add کریں</p>`;return;}
+  document.getElementById('lineupPlayers').innerHTML=players.map(p=>`
+    <div class="player-toggle">
+      <div><div class="pt-name">${p.name}</div><div class="pt-role">${p.role}</div></div>
+      <div class="pt-check ${selectedPlayers.has(p.id)?'checked':''}" onclick="togglePlayer('${p.id}',this)">${selectedPlayers.has(p.id)?'✓':''}</div>
+    </div>`).join('');
+  document.getElementById('lineupCount').textContent=`${selectedPlayers.size}/11 منتخب`;
+}
+function togglePlayer(id,el){
+  if(selectedPlayers.has(id)){selectedPlayers.delete(id);el.classList.remove('checked');el.textContent='';}
+  else if(selectedPlayers.size<11){selectedPlayers.add(id);el.classList.add('checked');el.textContent='✓';}
+  else{App.toast('صرف 11 کھلاڑی منتخب کریں','warn');return;}
+  document.getElementById('lineupCount').textContent=`${selectedPlayers.size}/11 منتخب`;
+}
+function saveLineup(){
+  if(selectedPlayers.size!==11&&selectedPlayers.size>0){App.toast('11 کھلاڑی منتخب کریں','warn');return;}
+  App.toast(`Lineup محفوظ ہو گئی ✅`);
+}
+
+function addMyPlayer(){
+  const name=document.getElementById('pn-name').value.trim();
+  if(!name){App.toast('نام لکھیں','error');return;}
+  App.savePlayer({id:'p_'+Date.now(),name,team:myTeam,role:document.getElementById('pn-role').value,stats:{runs:0,wickets:0,matches:0}});
+  renderMyPlayers();renderLineup();App.toast('Player add ہو گیا ✅');
+  document.getElementById('pn-name').value='';
+}
+function renderMyPlayers(){
+  const players=App.getPlayers().filter(p=>p.team===myTeam);
+  document.getElementById('myPlayers').innerHTML=players.map(p=>`
+    <div style="display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:16px">🏏</div>
+      <div style="flex:1"><div style="font-weight:700">${p.name}</div><div style="font-size:11px;color:var(--muted)">${p.role}</div></div>
+      <div style="text-align:right"><div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--g1)">${p.stats?.runs||0}</div><div style="font-size:9px;color:var(--muted)">RUNS</div></div>
+    </div>`).join('')||`<div class="empty"><span class="empty-icon">👥</span><p>کوئی player نہیں</p></div>`;
+}
+
+renderHome();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>

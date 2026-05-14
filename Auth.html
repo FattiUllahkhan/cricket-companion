@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#060c06">
+<title>Login — Cricket Companion</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{display:flex;flex-direction:column;min-height:100vh;background:var(--bg);background-image:radial-gradient(ellipse at 50% 0%,#00c85318,transparent 55%);}
+.auth-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 20px 40px;max-width:440px;margin:0 auto;width:100%;}
+.auth-logo{text-align:center;margin-bottom:28px;}
+.auth-logo .ball{font-size:48px;display:block;margin-bottom:8px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.auth-logo h1{font-size:28px;margin-bottom:4px;}
+.auth-logo p{color:var(--muted);font-size:13px;}
+.tabs{display:flex;background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:4px;gap:4px;margin-bottom:24px;}
+.tab-btn{flex:1;padding:9px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;font-family:'Barlow',sans-serif;}
+.tab-btn.active{background:var(--g3);color:var(--g1);}
+.form-section{display:none;}.form-section.active{display:block;}
+
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.role-card{background:var(--s1);border:2px solid var(--border);border-radius:var(--radius-sm);padding:14px 8px;text-align:center;cursor:pointer;transition:all .2s;}
+.role-card:hover{border-color:var(--border2);}
+.role-card.selected{border-color:var(--g2);background:#00c85318;}
+.role-card .rc-icon{font-size:24px;display:block;margin-bottom:6px;}
+.role-card .rc-title{font-size:11px;font-weight:800;display:block;}
+.role-card .rc-sub{font-size:9px;color:var(--muted);display:block;margin-top:2px;}
+
+.err-box{background:#ff52521a;border:1px solid #ff52524d;border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none;}
+.info-box{background:#00c85318;border:1px solid var(--g3);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--g1);margin-bottom:14px;display:none;}
+
+.demo-creds{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;}
+.dc-title{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.dc-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.dc-row:last-child{border:none;}
+.dc-role{font-size:12px;font-weight:700;}
+.dc-cred{font-size:11px;color:var(--muted);font-family:monospace;}
+.dc-tap{font-size:9px;color:var(--g3);}
+
+.back-btn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:20px;}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="back-btn" onclick="history.back()">← Back</div>
+  <div class="auth-logo">
+    <span class="ball">🏏</span>
+    <h1>Cricket Companion</h1>
+    <p>آپ کی لوکل کرکٹ کا ساتھی</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchForm('login')">Login</button>
+    <button class="tab-btn" onclick="switchForm('register')">Register</button>
+  </div>
+
+  <!-- LOGIN FORM -->
+  <div class="form-section active" id="form-login">
+    <div class="demo-creds">
+      <div class="dc-title">Demo Accounts (tap to fill)</div>
+      <div class="dc-row" onclick="fillLogin('admin','admin123')">
+        <span class="dc-role">⚡ Admin</span>
+        <span class="dc-cred">admin / admin123</span>
+        <span class="dc-tap">↗ tap</span>
+      </div>
+      <div class="dc-row" onclick="fillLogin('organizer','org123')">
+        <span class="dc-role">🏟️ Organizer</span>
+        <span class="dc-cred">organizer / org123</span>
+        <span class="dc-tap">↗ tap</span>
+      </div>
+      <div class="dc-row" onclick="fillLogin('teama','teama123')">
+        <span class="dc-role">🏏 Team A</span>
+        <span class="dc-cred">teama / teama123</span>
+        <span class="dc-tap">↗ tap</span>
+      </div>
+      <div class="dc-row" onclick="fillLogin('teamb','teamb123')">
+        <span class="dc-role">🏏 Team B</span>
+        <span class="dc-cred">teamb / teamb123</span>
+        <span class="dc-tap">↗ tap</span>
+      </div>
+    </div>
+
+    <div class="err-box" id="loginErr"></div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="loginUser" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">🔑 Login</button>
+  </div>
+
+  <!-- REGISTER FORM -->
+  <div class="form-section" id="form-register">
+    <div class="err-box" id="regErr"></div>
+    <div class="info-box" id="regInfo"></div>
+
+    <div class="form-group">
+      <label class="form-label">Choose Your Role</label>
+      <div class="role-grid">
+        <div class="role-card selected" onclick="selectRole('viewer',this)">
+          <span class="rc-icon">👤</span>
+          <span class="rc-title">Viewer</span>
+          <span class="rc-sub">Watch scores</span>
+        </div>
+        <div class="role-card" onclick="selectRole('organizer',this)">
+          <span class="rc-icon">🏟️</span>
+          <span class="rc-title">Organizer</span>
+          <span class="rc-sub">Run tournaments</span>
+        </div>
+        <div class="role-card" onclick="selectRole('team',this)">
+          <span class="rc-icon">🏏</span>
+          <span class="rc-title">Team</span>
+          <span class="rc-sub">Captain/Manager</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" id="regName" placeholder="Your name">
+    </div>
+    <div class="form-group" id="teamNameGroup" style="display:none">
+      <label class="form-label">Team Name</label>
+      <input class="form-input" id="regTeam" placeholder="e.g. Super Kings">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="regUser" placeholder="Choose a username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="regPass" type="password" placeholder="Choose a password" autocomplete="new-password">
+    </div>
+    <div id="approvalNote" style="display:none;background:var(--s2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--muted);margin-bottom:14px;">
+      ⚠️ Organizer/Team accounts need <b style="color:var(--yellow)">Admin approval</b> before they can login.
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="doRegister()">✅ Create Account</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let selectedRole = 'viewer';
+
+function switchForm(f) {
+  document.querySelectorAll('.form-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('form-'+f).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function selectRole(role, el) {
+  selectedRole = role;
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('teamNameGroup').style.display = role==='team'?'block':'none';
+  document.getElementById('approvalNote').style.display = (role==='organizer'||role==='team')?'block':'none';
+}
+
+function fillLogin(u, p) {
+  document.getElementById('loginUser').value = u;
+  document.getElementById('loginPass').value = p;
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  err.style.display='none';
+  if (!u||!p) { err.textContent='براہ کرم سب fields بھریں'; err.style.display='block'; return; }
+  const res = App.login(u, p);
+  if (res.success) {
+    const map={admin:'admin.html',organizer:'organizer.html',team:'team.html',viewer:'index.html'};
+    window.location.href = map[res.user.role]||'index.html';
+  } else {
+    err.textContent = res.error; err.style.display='block';
+  }
+}
+
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const user = document.getElementById('regUser').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const team = document.getElementById('regTeam').value.trim();
+  const err = document.getElementById('regErr');
+  const info = document.getElementById('regInfo');
+  err.style.display='none'; info.style.display='none';
+  if (!name||!user||!pass) { err.textContent='براہ کرم سب fields بھریں'; err.style.display='block'; return; }
+  if (selectedRole==='team'&&!team) { err.textContent='Team کا نام لکھیں'; err.style.display='block'; return; }
+  const res = App.register({ name, username:user, password:pass, role:selectedRole, teamName:team });
+  if (!res.success) { err.textContent=res.error; err.style.display='block'; return; }
+  if (res.pending) {
+    info.textContent='✅ Account بنا دیا گیا! Admin approval کے بعد login کر سکیں گے۔';
+    info.style.display='block';
+  } else {
+    const map={organizer:'organizer.html',team:'team.html',viewer:'index.html'};
+    window.location.href = map[selectedRole]||'index.html';
+  }
+}
+
+document.getElementById('loginPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>

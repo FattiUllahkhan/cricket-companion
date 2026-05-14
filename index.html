@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cricket Companion">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#060c06">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cricket Companion</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{background:linear-gradient(170deg,#0a1e0a,#071407);padding:28px 16px 20px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid var(--border);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 0%,#00c85318,transparent 55%),radial-gradient(ellipse at 70% 100%,#00c85310,transparent 55%);pointer-events:none;}
+.hero-ball{font-size:52px;display:block;animation:float 3s ease-in-out infinite;margin-bottom:10px;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:6px;color:var(--g1);line-height:1;}
+.hero-title span{color:var(--text);}
+.hero-urdu{font-size:13px;color:var(--muted);font-weight:600;margin:6px 0 16px;direction:rtl;}
+.hero-stats{display:flex;justify-content:center;gap:20px;}
+.hs-item{text-align:center;}
+.hs-num{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--g1);}
+.hs-lbl{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase;}
+
+.live-card{margin:0 16px 0;background:linear-gradient(135deg,#0a200a,#0f2d0f);border:1px solid var(--g3);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;}
+.live-card::after{content:'';position:absolute;top:0;right:0;bottom:0;width:60px;background:radial-gradient(ellipse at right,#00c85318,transparent);pointer-events:none;}
+.lc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.lc-venue{font-size:12px;color:var(--muted);font-weight:600;}
+.lc-teams{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.lc-team{text-align:center;flex:1;}
+.lc-name{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;}
+.lc-score{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--g1);line-height:1;}
+.lc-wkt{font-size:11px;color:var(--muted);}
+.lc-vs{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--border2);letter-spacing:2px;flex-shrink:0;}
+.lc-actions{display:flex;gap:8px;}
+
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px;}
+.qc{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:16px 12px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.qc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--qc-accent,var(--g2));border-radius:var(--radius) var(--radius) 0 0;}
+.qc:hover{border-color:var(--qc-accent,var(--g2));transform:translateY(-2px);}
+.qc:active{transform:scale(.96);}
+.qc-icon{font-size:28px;display:block;margin-bottom:8px;}
+.qc-title{font-size:13px;font-weight:800;display:block;}
+.qc-sub{font-size:10px;color:var(--muted);margin-top:2px;display:block;}
+.qc-lock{position:absolute;top:10px;right:10px;font-size:12px;opacity:.5;}
+.qc-tag{position:absolute;top:10px;right:10px;font-size:8px;font-weight:900;padding:2px 6px;border-radius:6px;background:var(--qc-accent,var(--g2));color:#000;}
+
+.fixture-item{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.fi-teams{flex:1;}
+.fi-match{font-size:13px;font-weight:700;}
+.fi-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.fi-status{flex-shrink:0;}
+
+.no-match{background:var(--s1);border:1px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;margin:0 16px;color:var(--muted);font-size:13px;}
+
+/* PAGE SYSTEM */
+.page{display:none;}.page.active{display:block;}
+.tab-page{padding-bottom:80px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-logo" onclick="showTab('home')">
+      <div class="ball">🏏</div>
+      CRICKET <span style="color:var(--text)">COMP</span>
+    </div>
+    <div class="topbar-right" id="authArea"></div>
+  </div>
+  <!-- Tab bar -->
+  <div class="nav-tabs" id="navTabs">
+      <div class="nav-tab active" onclick="showTab('home')" id="t-home"><span class="ti">🏠</span><span class="tl">Home</span></div>
+      <div class="nav-tab" onclick="showTab('scores')" id="t-scores"><span class="ti">📊</span><span class="tl">Scores</span></div>
+      <div class="nav-tab" onclick="showTab('fixtures')" id="t-fixtures"><span class="ti">📅</span><span class="tl">Fixtures</span></div>
+      <div class="nav-tab" onclick="showTab('standings')" id="t-standings"><span class="ti">🏆</span><span class="tl">Table</span></div>
+      <div class="nav-tab" onclick="showTab('players')" id="t-players"><span class="ti">👥</span><span class="tl">Players</span></div>
+    </div>
+</div>
+
+<!-- PAGES -->
+<div id="tabContent">
+
+  <!-- HOME -->
+  <div class="page tab-page active" id="tab-home">
+    <div class="hero">
+      <span class="hero-ball">🏏</span>
+      <div class="hero-title">CRICKET <span>COMPANION</span></div>
+      <div class="hero-urdu">آپ کی لوکل کرکٹ کا ساتھی</div>
+      <div class="hero-stats">
+        <div class="hs-item"><div class="hs-num" id="statMatches">0</div><div class="hs-lbl">Matches</div></div>
+        <div class="hs-item"><div class="hs-num" id="statTeams">0</div><div class="hs-lbl">Teams</div></div>
+        <div class="hs-item"><div class="hs-num" id="statPlayers">0</div><div class="hs-lbl">Players</div></div>
+      </div>
+    </div>
+
+    <div class="page-content" style="padding-top:16px;">
+      <!-- Live match card -->
+      <div id="liveCardArea"></div>
+
+      <div class="section-head">🚀 QUICK ACCESS</div>
+      <div class="quick-grid" id="quickGrid"></div>
+
+      <div class="section-head">📅 UPCOMING</div>
+      <div id="upcomingList"></div>
+    </div>
+  </div>
+
+  <!-- SCORES -->
+  <div class="page tab-page" id="tab-scores">
+    <div class="page-content">
+      <div class="section-head">📊 RECENT SCORES</div>
+      <div id="scoresList"></div>
+    </div>
+  </div>
+
+  <!-- FIXTURES -->
+  <div class="page tab-page" id="tab-fixtures">
+    <div class="page-content">
+      <div class="section-head">📅 ALL FIXTURES</div>
+      <div id="fixturesList"></div>
+    </div>
+  </div>
+
+  <!-- STANDINGS -->
+  <div class="page tab-page" id="tab-standings">
+    <div class="page-content">
+      <div class="section-head">🏆 POINTS TABLE</div>
+      <div id="standingsList"></div>
+    </div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div class="page tab-page" id="tab-players">
+    <div class="page-content">
+      <div class="section-head">👥 PLAYER STATS</div>
+      <div id="playersList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <div class="bn-item active" onclick="showTab('home')" id="b-home"><span class="bni">🏠</span>Home</div>
+    <div class="bn-item" onclick="showTab('scores')" id="b-scores"><span class="bni">📊</span>Scores</div>
+    <div class="bn-item" onclick="showTab('fixtures')" id="b-fixtures"><span class="bni">📅</span>Fixtures</div>
+    <div class="bn-item" onclick="showTab('standings')" id="b-standings"><span class="bni">🏆</span>Table</div>
+    <div class="bn-item" onclick="showTab('players')" id="b-players"><span class="bni">👥</span>Players</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+// ── TAB SYSTEM ────────────────────────────────
+let activeTab = 'home';
+function showTab(name) {
+  document.querySelectorAll('.page.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  const p=document.getElementById('tab-'+name), t=document.getElementById('t-'+name), b=document.getElementById('b-'+name);
+  if(p) p.classList.add('active');
+  if(t){t.classList.add('active'); t.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
+  if(b) b.classList.add('active');
+  activeTab = name;
+  renderTab(name);
+}
+
+// ── AUTH AREA ─────────────────────────────────
+function renderAuth() {
+  const u = App.getCurrentUser();
+  const area = document.getElementById('authArea');
+  if (u) {
+    const roleIcon = {admin:'⚡',organizer:'🏟️',team:'🏏',viewer:'👤'}[u.role]||'👤';
+    area.innerHTML = `
+      <div class="user-chip" onclick="goToDashboard()">
+        <div class="user-avatar">${roleIcon}</div>
+        <span style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.name}</span>
+      </div>`;
+  } else {
+    area.innerHTML = `<a href="auth.html"><button class="btn btn-primary btn-sm">🔑 Login</button></a>`;
+  }
+}
+
+function goToDashboard() {
+  const u = App.getCurrentUser();
+  if (!u) return;
+  const map = { admin:'admin.html', organizer:'organizer.html', team:'team.html', viewer:'index.html' };
+  window.location.href = map[u.role] || 'index.html';
+}
+
+// ── RENDER TABS ───────────────────────────────
+function renderTab(name) {
+  if(name==='home') renderHome();
+  else if(name==='scores') renderScores();
+  else if(name==='fixtures') renderFixtures();
+  else if(name==='standings') renderStandings();
+  else if(name==='players') renderPlayers();
+}
+
+function renderHome() {
+  // Stats
+  document.getElementById('statMatches').textContent = App.getMatches().length;
+  document.getElementById('statTeams').textContent = App.getTeams().length;
+  document.getElementById('statPlayers').textContent = App.getPlayers().length;
+
+  // Live card
+  const live = App.getLiveMatch();
+  const lca = document.getElementById('liveCardArea');
+  if (live) {
+    lca.innerHTML = `<div class="live-card fade-in">
+      <div class="lc-head">
+        <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+        <div class="lc-venue">${live.venue||'Local Ground'} · Over ${live.score?.overs||'0.0'}</div>
+      </div>
+      <div class="lc-teams">
+        <div class="lc-team">
+          <div class="lc-name">${live.team1||'TEAM A'}</div>
+          <div class="lc-score">${live.score?.runs1||0}<span style="font-size:16px;color:var(--muted)">/${live.score?.wkts1||0}</span></div>
+          <div class="lc-wkt">${live.score?.overs||'0.0'} ov</div>
+        </div>
+        <div class="lc-vs">VS</div>
+        <div class="lc-team">
+          <div class="lc-name">${live.team2||'TEAM B'}</div>
+          <div class="lc-score">${live.score?.runs2!=null?live.score.runs2:'—'}</div>
+          <div class="lc-wkt">${live.score?.runs2!=null?'batting':'yet to bat'}</div>
+        </div>
+      </div>
+      <div class="lc-actions">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="showTab('scores')">📊 Full Score</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" onclick="showTab('fixtures')">📅 Fixtures</button>
+      </div>
+    </div><div style="height:12px"></div>`;
+  } else {
+    lca.innerHTML = `<div class="no-match fade-in">⚡ ابھی کوئی live match نہیں چل رہا</div><div style="height:12px"></div>`;
+  }
+
+  // Quick grid
+  const u = App.getCurrentUser();
+  const role = u ? u.role : 'guest';
+  const cards = [
+    { icon:'📊', title:'Live Scores', sub:'Real-time scoring', accent:'#00c853', tab:'scores', show:true },
+    { icon:'📅', title:'Fixtures', sub:'Match schedule', accent:'#40c4ff', tab:'fixtures', show:true },
+    { icon:'🏆', title:'Points Table', sub:'Tournament standings', accent:'#ffd740', tab:'standings', show:true },
+    { icon:'👥', title:'Players', sub:'Stats & profiles', accent:'#e040fb', tab:'players', show:true },
+    { icon:'🎙️', title:'Commentary', sub:'اردو آواز', accent:'#ff6d00', href:'commentary.html', show:App.can('use_commentary'), lock:!App.can('use_commentary') },
+    { icon:'🏟️', title:'My Dashboard', sub:'Manage matches', accent:'#ff5252', href: role==='admin'?'admin.html': role==='organizer'?'organizer.html': role==='team'?'team.html':null, show:!!u, lock:!u },
+  ];
+  document.getElementById('quickGrid').innerHTML = cards.filter(c=>c.show||c.lock).map(c=>`
+    <div class="qc fade-in" style="--qc-accent:${c.accent}" onclick="${c.tab?`showTab('${c.tab}')`:c.href?`location.href='${c.href}'`:c.lock?`location.href='auth.html'`:''}">
+      <span class="qc-icon">${c.icon}</span>
+      <span class="qc-title">${c.title}</span>
+      <span class="qc-sub">${c.sub}</span>
+      ${c.lock?`<span class="qc-lock">🔒</span>`:''}
+    </div>`).join('');
+
+  // Upcoming
+  const upcoming = App.getMatches().filter(m=>m.status==='upcoming').slice(0,3);
+  const ul = document.getElementById('upcomingList');
+  ul.innerHTML = upcoming.length ? upcoming.map(m=>`
+    <div class="fixture-item fade-in">
+      <div class="fi-teams">
+        <div class="fi-match">${m.team1} vs ${m.team2}</div>
+        <div class="fi-meta">${m.date||'TBD'} · ${m.venue||'Local Ground'}</div>
+      </div>
+      <div class="fi-status"><span class="badge badge-blue">Upcoming</span></div>
+    </div>`).join('') :
+    `<div class="empty"><span class="empty-icon">📅</span><p>کوئی upcoming match نہیں</p></div>`;
+}
+
+function renderScores() {
+  const matches = App.getMatches().filter(m=>m.status==='live'||m.status==='completed');
+  document.getElementById('scoresList').innerHTML = matches.length ? matches.map(m=>{
+    const isLive = m.status==='live';
+    return `<div class="fixture-item fade-in">
+      <div class="fi-teams" style="flex:1">
+        <div class="fi-match" style="font-size:14px">${m.team1} <b style="color:var(--g1)">${m.score?.runs1||0}/${m.score?.wkts1||0}</b> vs ${m.team2} ${m.score?.runs2!=null?`<b style="color:var(--g1)">${m.score.runs2}/${m.score.wkts2||0}</b>`:''}</div>
+        <div class="fi-meta">${m.venue||'Local Ground'} · ${m.score?.overs||0} overs</div>
+        ${m.result?`<div style="font-size:11px;color:var(--g1);margin-top:2px">🏆 ${m.result}</div>`:''}
+      </div>
+      <div>${isLive?`<span class="live-pill"><span class="live-dot"></span>LIVE</span>`:`<span class="badge badge-gray">Done</span>`}</div>
+    </div>`;
+  }).join('') : `<div class="empty"><span class="empty-icon">📊</span><p>ابھی کوئی score نہیں</p></div>`;
+}
+
+function renderFixtures() {
+  const all = App.getMatches();
+  document.getElementById('fixturesList').innerHTML = all.length ? all.map(m=>{
+    const colors={live:'badge-red',upcoming:'badge-blue',completed:'badge-gray'};
+    return `<div class="fixture-item fade-in">
+      <div class="fi-teams" style="flex:1">
+        <div class="fi-match">${m.team1} vs ${m.team2}</div>
+        <div class="fi-meta">${m.date||'TBD'} · ${m.venue||'Local Ground'} · ${m.overs||20} ov</div>
+      </div>
+      <span class="badge ${colors[m.status]||'badge-gray'}">${m.status}</span>
+    </div>`;
+  }).join('') : `<div class="empty"><span class="empty-icon">📅</span><p>کوئی fixture نہیں</p></div>`;
+}
+
+function renderStandings() {
+  const teams = App.getTeams();
+  const matches = App.getMatches().filter(m=>m.status==='completed');
+  // Build points table
+  const table = {};
+  teams.forEach(t=>{ table[t.name]={name:t.name,p:0,w:0,l:0,pts:0,nrr:0}; });
+  matches.forEach(m=>{
+    if(m.winner){
+      if(!table[m.team1]) table[m.team1]={name:m.team1,p:0,w:0,l:0,pts:0,nrr:0};
+      if(!table[m.team2]) table[m.team2]={name:m.team2,p:0,w:0,l:0,pts:0,nrr:0};
+      table[m.team1].p++; table[m.team2].p++;
+      if(m.winner===m.team1){table[m.team1].w++;table[m.team1].pts+=2;table[m.team2].l++;}
+      else{table[m.team2].w++;table[m.team2].pts+=2;table[m.team1].l++;}
+    }
+  });
+  const rows = Object.values(table).sort((a,b)=>b.pts-a.pts);
+  const sl = document.getElementById('standingsList');
+  if (!rows.length) { sl.innerHTML=`<div class="empty"><span class="empty-icon">🏆</span><p>کوئی standings نہیں</p></div>`; return; }
+  sl.innerHTML = `<div class="card" style="overflow:hidden;padding:0">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead><tr style="background:var(--s2);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;">
+        <th style="padding:10px 12px;text-align:left">#</th>
+        <th style="padding:10px 12px;text-align:left">TEAM</th>
+        <th style="padding:10px 8px;text-align:center">P</th>
+        <th style="padding:10px 8px;text-align:center">W</th>
+        <th style="padding:10px 8px;text-align:center">L</th>
+        <th style="padding:10px 8px;text-align:center;color:var(--g1)">PTS</th>
+      </tr></thead>
+      <tbody>${rows.map((r,i)=>`<tr style="border-top:1px solid var(--border);${i===0?'background:var(--s2)':''}">
+        <td style="padding:10px 12px;color:${i===0?'var(--yellow)':'var(--muted)'};font-weight:800">${i+1}</td>
+        <td style="padding:10px 12px;font-weight:700">${i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':''}${r.name}</td>
+        <td style="padding:10px 8px;text-align:center;color:var(--muted)">${r.p}</td>
+        <td style="padding:10px 8px;text-align:center;color:var(--g1)">${r.w}</td>
+        <td style="padding:10px 8px;text-align:center;color:var(--red)">${r.l}</td>
+        <td style="padding:10px 8px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--g1)">${r.pts}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+function renderPlayers() {
+  const players = App.getPlayers();
+  document.getElementById('playersList').innerHTML = players.length ? players.map(p=>`
+    <div class="fixture-item fade-in">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--s2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${p.photo||'🏏'}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px">${p.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${p.team||'No team'} · ${p.role||'All-rounder'}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--g1)">${p.stats?.runs||0}</div>
+        <div style="font-size:9px;color:var(--muted)">RUNS</div>
+      </div>
+    </div>`).join('') :
+    `<div class="empty"><span class="empty-icon">👥</span><p>کوئی player نہیں<br><small>Admin یا Organizer سے کہیں</small></p></div>`;
+}
+
+// ── INIT ──────────────────────────────────────
+renderAuth();
+renderHome();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>

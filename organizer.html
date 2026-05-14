@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cricket Companion">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#060c06">
+<title>Organizer — Cricket Companion</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.org-bar{background:linear-gradient(90deg,#1a001a,#2a002a);border-bottom:2px solid var(--purple);padding:10px 16px;display:flex;align-items:center;gap:10px;max-width:480px;margin:0 auto;}
+.org-label{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--purple);}
+.box{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+
+.score-pad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+.sp-btn{border:none;border-radius:var(--radius-sm);padding:16px 8px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Barlow',sans-serif;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.sp-btn:active{transform:scale(.93);}
+.sp-btn .sp-icon{font-size:22px;}
+.sp-btn .sp-urdu{font-size:10px;opacity:.8;direction:rtl;}
+.sp-six{background:linear-gradient(135deg,#e65100,#ff6d00);color:#fff;}
+.sp-four{background:linear-gradient(135deg,#f9a825,#ffd600);color:#000;}
+.sp-wicket{background:linear-gradient(135deg,#b71c1c,#f44336);color:#fff;}
+.sp-wide{background:linear-gradient(135deg,#0d47a1,#1976d2);color:#fff;}
+.sp-dot{background:var(--s2);color:var(--text);border:1px solid var(--border);}
+.sp-noball{background:linear-gradient(135deg,#4a148c,#7b1fa2);color:#fff;}
+.sp-1{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;}
+.sp-2{background:linear-gradient(135deg,#2e7d32,#43a047);color:#fff;}
+
+.score-display{background:var(--s2);border-radius:var(--radius-sm);padding:14px;text-align:center;margin-bottom:12px;}
+.sd-score{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--g1);line-height:1;}
+.sd-meta{font-size:13px;color:var(--muted);}
+
+.tcard{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-logo" onclick="location.href='index.html'">
+      <div class="ball">🏏</div>ORGANIZER
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip" id="userChip"></div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showTab('overview')" id="t-overview"><span class="ti">🏠</span><span class="tl">Overview</span></div>
+      <div class="nav-tab" onclick="showTab('scoring')" id="t-scoring"><span class="ti">⚡</span><span class="tl">Scoring</span></div>
+      <div class="nav-tab" onclick="showTab('fixtures')" id="t-fixtures"><span class="ti">📅</span><span class="tl">Fixtures</span></div>
+      <div class="nav-tab" onclick="showTab('commentary')" id="t-commentary"><span class="ti">🎙️</span><span class="tl">Commentary</span></div>
+      <div class="nav-tab" onclick="showTab('tournament')" id="t-tournament"><span class="ti">🏆</span><span class="tl">Tournament</span></div>
+    </div>
+</div>
+
+<div id="tabContent" style="padding-bottom:80px">
+
+  <!-- OVERVIEW -->
+  <div class="page tab-page active" id="tab-overview">
+    <div class="page-content">
+      <div class="org-bar"><span style="font-size:22px">🏟️</span><span class="org-label">ORGANIZER PANEL</span></div>
+      <div style="height:16px"></div>
+      <div class="section-head">🏏 MY MATCHES</div>
+      <div id="myMatches"></div>
+      <div class="section-head">➕ QUICK ADD MATCH</div>
+      <div class="box">
+        <div class="form-group"><label class="form-label">Team 1</label><input class="form-input" id="qt1" placeholder="Team A"></div>
+        <div class="form-group"><label class="form-label">Team 2</label><input class="form-input" id="qt2" placeholder="Team B"></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="qdate" type="date"></div>
+          <div class="form-group"><label class="form-label">Overs</label><input class="form-input" id="qovers" type="number" value="20"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Venue</label><input class="form-input" id="qvenue" placeholder="Ground name"></div>
+        <button class="btn btn-primary btn-full" onclick="addMatch()">➕ Add Match</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE SCORING -->
+  <div class="page tab-page" id="tab-scoring">
+    <div class="page-content">
+      <div class="section-head">⚡ LIVE SCORING</div>
+      <div class="box">
+        <div class="form-group"><label class="form-label">Select Match</label>
+          <select class="form-select" id="scoreMatchSel" onchange="loadMatchScore()">
+            <option value="">— Pick a match —</option>
+          </select>
+        </div>
+      </div>
+      <div id="scoringArea" style="display:none">
+        <div class="score-display">
+          <div class="sd-score" id="liveScore">0/0</div>
+          <div class="sd-meta" id="liveMeta">0.0 overs · RR: 0.0</div>
+          <div style="font-size:12px;color:var(--g1);margin-top:4px" id="liveBatting"></div>
+        </div>
+        <div class="score-pad">
+          <button class="sp-btn sp-six" onclick="addRuns(6,'six')"><span class="sp-icon">💥</span>SIX<span class="sp-urdu">چھکا</span></button>
+          <button class="sp-btn sp-four" onclick="addRuns(4,'four')"><span class="sp-icon">🔥</span>FOUR<span class="sp-urdu">چوکا</span></button>
+          <button class="sp-btn sp-1" onclick="addRuns(1,'single')"><span class="sp-icon">1️⃣</span>1 RUN</button>
+          <button class="sp-btn sp-2" onclick="addRuns(2,'double')"><span class="sp-icon">2️⃣</span>2 RUNS</button>
+          <button class="sp-btn sp-dot" onclick="addRuns(0,'dot')"><span class="sp-icon">⚫</span>DOT BALL</button>
+          <button class="sp-btn sp-wide" onclick="addRuns(1,'wide')"><span class="sp-icon">↔️</span>WIDE</button>
+          <button class="sp-btn sp-noball" onclick="addRuns(1,'noball')"><span class="sp-icon">🚫</span>NO BALL</button>
+          <button class="sp-btn sp-wicket" onclick="addWicket()"><span class="sp-icon">🎯</span>WICKET<span class="sp-urdu">آؤٹ</span></button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" style="flex:1" onclick="undoBall()">↩ Undo</button>
+          <button class="btn btn-danger" style="flex:1" onclick="endInnings()">End Innings</button>
+        </div>
+        <div class="section-head" style="margin-top:16px">📋 BALL LOG</div>
+        <div id="ballLog" style="font-size:12px;color:var(--muted);font-family:monospace;background:var(--s2);border-radius:var(--radius-sm);padding:10px;max-height:120px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXTURES -->
+  <div class="page tab-page" id="tab-fixtures">
+    <div class="page-content">
+      <div class="section-head">📅 ALL FIXTURES</div>
+      <div id="fixturesList"></div>
+    </div>
+  </div>
+
+  <!-- COMMENTARY -->
+  <div class="page tab-page" id="tab-commentary">
+    <div style="height:calc(100vh - 130px)">
+      <iframe src="commentary.html" style="width:100%;height:100%;border:none;background:var(--bg)"></iframe>
+    </div>
+  </div>
+
+  <!-- TOURNAMENT -->
+  <div class="page tab-page" id="tab-tournament">
+    <div class="page-content">
+      <div class="section-head">🏆 TOURNAMENT MANAGER</div>
+      <div class="box">
+        <div class="form-group"><label class="form-label">Tournament Name</label><input class="form-input" id="tn-name" placeholder="e.g. Ramzan Cup 2025"></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">Format</label>
+            <select class="form-select" id="tn-format"><option>League</option><option>Knockout</option><option>League + Knockout</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Overs</label><input class="form-input" id="tn-overs" type="number" value="20"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Start Date</label><input class="form-input" id="tn-start" type="date"></div>
+        <button class="btn btn-primary btn-full" onclick="createTournament()">🏆 Create Tournament</button>
+      </div>
+      <div class="section-head">📋 MY TOURNAMENTS</div>
+      <div id="tournamentsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <div class="bn-item active" onclick="showTab('overview')" id="b-overview"><span class="bni">🏠</span>Home</div>
+    <div class="bn-item" onclick="showTab('scoring')" id="b-scoring"><span class="bni">⚡</span>Scoring</div>
+    <div class="bn-item" onclick="showTab('fixtures')" id="b-fixtures"><span class="bni">📅</span>Fixtures</div>
+    <div class="bn-item" onclick="showTab('commentary')" id="b-commentary"><span class="bni">🎙️</span>Comm.</div>
+    <div class="bn-item" onclick="location.href='index.html'"><span class="bni">🏠</span>View</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+if(!App.requireRole(['admin','organizer'])){}
+const u=App.getCurrentUser();
+if(u){document.getElementById('userChip').innerHTML=`<div class="user-avatar">🏟️</div><span>${u.name}</span><button class="btn btn-danger btn-sm" onclick="App.logout()" style="margin-left:4px;padding:4px 8px;font-size:10px">Exit</button>`;}
+
+function showTab(name){
+  document.querySelectorAll('.page.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('tab-'+name)?.classList.add('active');
+  document.getElementById('t-'+name)?.classList.add('active');
+  document.getElementById('b-'+name)?.classList.add('active');
+  if(name==='overview')renderOverview();
+  if(name==='scoring')populateMatchSelect();
+  if(name==='fixtures')renderFixtures();
+  if(name==='tournament')renderTournaments();
+}
+
+function renderOverview(){
+  document.getElementById('myMatches').innerHTML=App.getMatches().map(m=>`
+    <div class="tcard">
+      <div style="flex:1"><div style="font-weight:700;font-size:14px">${m.team1} vs ${m.team2}</div><div style="font-size:11px;color:var(--muted)">${m.date||'TBD'} · ${m.venue||'Local'}</div></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="badge ${m.status==='live'?'badge-red':m.status==='upcoming'?'badge-blue':'badge-gray'}">${m.status}</span>
+        <button class="btn btn-secondary btn-sm" onclick="showTab('scoring');populateMatchSelect('${m.id}')">⚡</button>
+      </div>
+    </div>`).join('')||`<div class="empty"><span class="empty-icon">📅</span><p>کوئی match نہیں</p></div>`;
+}
+
+function addMatch(){
+  const t1=document.getElementById('qt1').value.trim(),t2=document.getElementById('qt2').value.trim();
+  if(!t1||!t2){App.toast('دونوں team names لکھیں','error');return;}
+  App.saveMatch({id:'m_'+Date.now(),team1:t1,team2:t2,date:document.getElementById('qdate').value,overs:document.getElementById('qovers').value||20,venue:document.getElementById('qvenue').value,status:'upcoming',score:{runs1:0,wkts1:0,runs2:null,wkts2:0,overs:'0.0'},ballLog:[]});
+  renderOverview();App.toast('Match add ہو گیا ✅');
+  ['qt1','qt2','qvenue'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ── SCORING ───────────────────────────────────
+let currentMatch=null;let ballNum=0;let ballsThisOver=0;
+function populateMatchSelect(selectId=''){
+  const sel=document.getElementById('scoreMatchSel');
+  sel.innerHTML='<option value="">— Pick a match —</option>'+App.getMatches().map(m=>`<option value="${m.id}"${m.id===selectId?' selected':''}>${m.team1} vs ${m.team2} (${m.status})</option>`).join('');
+  if(selectId){sel.value=selectId;loadMatchScore();}
+}
+function loadMatchScore(){
+  const id=document.getElementById('scoreMatchSel').value;
+  if(!id){document.getElementById('scoringArea').style.display='none';return;}
+  currentMatch=App.getMatches().find(m=>m.id===id);
+  if(!currentMatch)return;
+  currentMatch.status='live';
+  if(!currentMatch.ballLog)currentMatch.ballLog=[];
+  App.saveMatch(currentMatch);
+  document.getElementById('scoringArea').style.display='block';
+  updateScoreDisplay();
+}
+function updateScoreDisplay(){
+  if(!currentMatch)return;
+  const s=currentMatch.score;
+  document.getElementById('liveScore').textContent=`${s.runs1}/${s.wkts1}`;
+  const overs=parseFloat(s.overs||0);const rr=overs>0?(s.runs1/overs).toFixed(1):'0.0';
+  document.getElementById('liveMeta').textContent=`${s.overs} overs · RR: ${rr}`;
+  document.getElementById('liveBatting').textContent=`${currentMatch.team1} batting`;
+  document.getElementById('ballLog').innerHTML=currentMatch.ballLog.slice(-20).reverse().map(b=>`<div>${b}</div>`).join('');
+}
+function addRuns(runs,type){
+  if(!currentMatch){App.toast('پہلے match منتخب کریں','error');return;}
+  currentMatch.score.runs1=(currentMatch.score.runs1||0)+runs;
+  ballsThisOver++;
+  if(type!=='wide'&&type!=='noball'){ballNum++;}
+  const over=Math.floor(ballNum/6)+'.'+((ballNum%6));
+  currentMatch.score.overs=over;
+  const log={six:'💥 SIX! +6',four:'🔥 FOUR! +4',single:'1 run',double:'2 runs',dot:'• Dot',wide:'↔ Wide +1',noball:'🚫 No Ball +1'}[type]||`+${runs}`;
+  currentMatch.ballLog.push(`[${over}] ${log}`);
+  App.saveMatch(currentMatch);updateScoreDisplay();
+  // play commentary
+  playCommentaryFor(type);
+}
+function addWicket(){
+  if(!currentMatch)return;
+  currentMatch.score.wkts1=(currentMatch.score.wkts1||0)+1;
+  ballNum++;const over=Math.floor(ballNum/6)+'.'+((ballNum%6));currentMatch.score.overs=over;
+  currentMatch.ballLog.push(`[${over}] 🎯 WICKET!`);
+  App.saveMatch(currentMatch);updateScoreDisplay();playCommentaryFor('wicket');
+}
+function undoBall(){
+  if(!currentMatch||!currentMatch.ballLog.length)return;
+  currentMatch.ballLog.pop();if(ballNum>0)ballNum--;
+  App.saveMatch(currentMatch);updateScoreDisplay();App.toast('Last ball undo ہو گیا','warn');
+}
+function endInnings(){
+  if(!currentMatch)return;
+  currentMatch.status='completed';App.saveMatch(currentMatch);
+  App.toast('Innings end ہو گئی ✅');document.getElementById('scoringArea').style.display='none';
+}
+let commAudio=null;
+function playCommentaryFor(type){
+  const catMap={six:'six',four:'four',wicket:'wicket',wide:'event',noball:'event',single:'other',double:'other',dot:'other'};
+  const cat=catMap[type]||'other';
+  const clips=App.getClips().filter(c=>c.cat===cat);
+  if(!clips.length)return;
+  if(commAudio){commAudio.pause();}
+  const clip=clips[Math.floor(Math.random()*clips.length)];
+  commAudio=new Audio(clip.data);commAudio.volume=0.8;commAudio.play().catch(()=>{});
+}
+
+function renderFixtures(){
+  const statusBadge={live:'badge-red',upcoming:'badge-blue',completed:'badge-gray'};
+  document.getElementById('fixturesList').innerHTML=App.getMatches().map(m=>`
+    <div class="tcard">
+      <div style="flex:1"><div style="font-weight:700">${m.team1} vs ${m.team2}</div><div style="font-size:11px;color:var(--muted)">${m.date||'TBD'} · ${m.venue||'Local'} · ${m.overs}ov</div></div>
+      <span class="badge ${statusBadge[m.status]||'badge-gray'}">${m.status}</span>
+    </div>`).join('')||`<div class="empty"><span class="empty-icon">📅</span><p>کوئی fixture نہیں</p></div>`;
+}
+
+function createTournament(){
+  const name=document.getElementById('tn-name').value.trim();
+  if(!name){App.toast('Tournament کا نام لکھیں','error');return;}
+  App.saveTournament({id:'tour_'+Date.now(),name,format:document.getElementById('tn-format').value,overs:document.getElementById('tn-overs').value,start:document.getElementById('tn-start').value,status:'active',createdBy:App.getCurrentUser()?.id});
+  renderTournaments();App.toast('Tournament create ہو گیا 🏆');
+  document.getElementById('tn-name').value='';
+}
+function renderTournaments(){
+  document.getElementById('tournamentsList').innerHTML=App.getTournaments().map(t=>`
+    <div class="tcard">
+      <div style="flex:1"><div style="font-weight:700">${t.name}</div><div style="font-size:11px;color:var(--muted)">${t.format} · ${t.overs}ov · ${t.start||'TBD'}</div></div>
+      <span class="badge badge-green">${t.status}</span>
+    </div>`).join('')||`<div class="empty"><span class="empty-icon">🏆</span><p>کوئی tournament نہیں</p></div>`;
+}
+
+renderOverview();
+</script>
+</body>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cricket Companion">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#060c06">
+<title>Admin — Cricket Companion</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.admin-bar{background:linear-gradient(90deg,#1a0a00,#2a1500);border-bottom:2px solid var(--orange);padding:10px 16px;display:flex;align-items:center;gap:10px;max-width:480px;margin:0 auto;}
+.admin-icon{font-size:24px;}
+.admin-label{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--orange);}
+.admin-role{font-size:10px;font-weight:800;background:#ff6d0022;color:var(--orange);padding:2px 8px;border-radius:8px;border:1px solid #ff6d0033;}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.stat-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 8px;text-align:center;}
+.stat-box .sn{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--g1);}
+.stat-box .sl{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1px;}
+
+.user-item{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;}
+.ui-avatar{width:38px;height:38px;border-radius:50%;background:var(--s2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ui-info{flex:1;min-width:0;}
+.ui-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ui-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+.ui-actions{display:flex;gap:6px;flex-shrink:0;}
+
+.pending-badge{background:#ffd74022;color:var(--yellow);border:1px solid #ffd74033;font-size:9px;font-weight:800;padding:2px 7px;border-radius:8px;}
+
+.match-form{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-logo" onclick="location.href='index.html'">
+      <div class="ball">🏏</div>ADMIN
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip" id="userChip"></div>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs">
+      <div class="nav-tab active" onclick="showTab('dashboard')" id="t-dashboard"><span class="ti">📊</span><span class="tl">Overview</span></div>
+      <div class="nav-tab" onclick="showTab('users')" id="t-users"><span class="ti">👥</span><span class="tl">Users</span></div>
+      <div class="nav-tab" onclick="showTab('matches')" id="t-matches"><span class="ti">🏏</span><span class="tl">Matches</span></div>
+      <div class="nav-tab" onclick="showTab('teams')" id="t-teams"><span class="ti">🛡️</span><span class="tl">Teams</span></div>
+      <div class="nav-tab" onclick="showTab('players')" id="t-players"><span class="ti">👤</span><span class="tl">Players</span></div>
+      <div class="nav-tab" onclick="showTab('clips')" id="t-clips"><span class="ti">🎙️</span><span class="tl">Voices</span></div>
+    </div>
+</div>
+
+<div id="tabContent" style="padding-bottom:20px">
+
+  <!-- DASHBOARD -->
+  <div class="page active tab-page" id="tab-dashboard">
+    <div class="page-content">
+      <div class="admin-bar">
+        <span class="admin-icon">⚡</span>
+        <span class="admin-label">ADMIN PANEL</span>
+        <span class="admin-role">SUPER ADMIN</span>
+      </div>
+      <div style="height:16px"></div>
+      <div class="stat-row" id="statsRow"></div>
+      <div class="section-head">⏳ PENDING APPROVALS</div>
+      <div id="pendingList"></div>
+      <div class="section-head">🏏 LIVE MATCHES</div>
+      <div id="liveList"></div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div class="page tab-page" id="tab-users">
+    <div class="page-content">
+      <div class="section-head">👥 ALL USERS</div>
+      <div id="usersList"></div>
+    </div>
+  </div>
+
+  <!-- MATCHES -->
+  <div class="page tab-page" id="tab-matches">
+    <div class="page-content">
+      <div class="section-head">➕ NEW MATCH</div>
+      <div class="match-form">
+        <div class="form-group"><label class="form-label">Team 1</label><input class="form-input" id="m-t1" placeholder="Team A"></div>
+        <div class="form-group"><label class="form-label">Team 2</label><input class="form-input" id="m-t2" placeholder="Team B"></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="m-date" type="date"></div>
+          <div class="form-group"><label class="form-label">Overs</label><input class="form-input" id="m-overs" type="number" value="20" placeholder="20"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Venue</label><input class="form-input" id="m-venue" placeholder="Ground name"></div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-select" id="m-status">
+            <option value="upcoming">Upcoming</option>
+            <option value="live">Live Now</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addMatch()">➕ Add Match</button>
+      </div>
+      <div class="section-head">🏏 ALL MATCHES</div>
+      <div id="matchesList"></div>
+    </div>
+  </div>
+
+  <!-- TEAMS -->
+  <div class="page tab-page" id="tab-teams">
+    <div class="page-content">
+      <div class="section-head">➕ NEW TEAM</div>
+      <div class="match-form">
+        <div class="form-group"><label class="form-label">Team Name</label><input class="form-input" id="tn-name" placeholder="Team name"></div>
+        <div class="form-group"><label class="form-label">Captain</label><input class="form-input" id="tn-captain" placeholder="Captain name"></div>
+        <div class="form-group"><label class="form-label">Home Ground</label><input class="form-input" id="tn-ground" placeholder="Ground name"></div>
+        <button class="btn btn-primary btn-full" onclick="addTeam()">➕ Add Team</button>
+      </div>
+      <div class="section-head">🛡️ ALL TEAMS</div>
+      <div id="teamsList"></div>
+    </div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div class="page tab-page" id="tab-players">
+    <div class="page-content">
+      <div class="section-head">➕ NEW PLAYER</div>
+      <div class="match-form">
+        <div class="form-group"><label class="form-label">Player Name</label><input class="form-input" id="pl-name" placeholder="Full name"></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">Team</label>
+            <select class="form-select" id="pl-team"><option value="">— Select Team —</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Role</label>
+            <select class="form-select" id="pl-role">
+              <option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicket-keeper</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addPlayer()">➕ Add Player</button>
+      </div>
+      <div class="section-head">👤 ALL PLAYERS</div>
+      <div id="playersList"></div>
+    </div>
+  </div>
+
+  <!-- CLIPS / VOICES -->
+  <div class="page tab-page" id="tab-clips">
+    <div class="page-content">
+      <div class="section-head">⬆️ UPLOAD VOICE CLIP</div>
+      <div class="match-form">
+        <div class="form-group">
+          <label class="form-label">Audio File (MP3/WAV)</label>
+          <label style="display:block;background:var(--s2);border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:all .2s;" id="fileLabel" for="audioFile">
+            <span style="font-size:28px;display:block;margin-bottom:6px">🎙️</span>
+            <span style="font-size:13px;color:var(--muted)" id="fileName">Tap to choose MP3 / WAV</span>
+          </label>
+          <input type="file" id="audioFile" accept=".mp3,.wav,.ogg,.m4a" style="display:none" onchange="handleFile(this)">
+        </div>
+        <div class="form-group"><label class="form-label">Clip Name (English)</label><input class="form-input" id="cl-name" placeholder="e.g. Chha Gaya 1"></div>
+        <div class="form-group"><label class="form-label">اردو عبارت</label><input class="form-input" id="cl-urdu" placeholder="مثلاً: چھا گیا!" style="direction:rtl"></div>
+        <div class="form-group"><label class="form-label">Category</label>
+          <select class="form-select" id="cl-cat">
+            <option value="six">💥 Six (چھکا)</option>
+            <option value="four">🔥 Four (چوکا)</option>
+            <option value="wicket">🎯 Wicket (آؤٹ)</option>
+            <option value="event">📢 Event (Wide/No-ball)</option>
+            <option value="crowd">👥 Crowd Noise</option>
+            <option value="other">🎵 Other</option>
+          </select>
+        </div>
+        <div style="background:var(--s2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;font-size:12px;color:var(--muted);">
+          🎙️ <b style="color:var(--text)">کہاں سے آوازیں لائیں؟</b><br>
+          <b style="color:var(--g1)">ElevenLabs.io</b> — مفت AI اردو آواز<br>
+          <b style="color:var(--g1)">Murf.ai</b> — Professional اردو TTS<br>
+          <b style="color:var(--g1)">خود ریکارڈ کریں</b> — Phone mic سے
+        </div>
+        <button class="btn btn-primary btn-full" onclick="uploadClip()">⬆️ Upload Clip</button>
+      </div>
+      <div class="section-head">🎵 ALL CLIPS</div>
+      <div id="clipsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <div class="bn-item active" onclick="showTab('dashboard')" id="b-dashboard"><span class="bni">📊</span>Overview</div>
+    <div class="bn-item" onclick="showTab('users')" id="b-users"><span class="bni">👥</span>Users</div>
+    <div class="bn-item" onclick="showTab('matches')" id="b-matches"><span class="bni">🏏</span>Matches</div>
+    <div class="bn-item" onclick="showTab('clips')" id="b-clips"><span class="bni">🎙️</span>Voices</div>
+    <div class="bn-item" onclick="location.href='index.html'" id="b-home"><span class="bni">🏠</span>Home</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+// ── GUARD ─────────────────────────────────────
+if (!App.requireRole(['admin'])) {}
+
+const u = App.getCurrentUser();
+if (u) {
+  document.getElementById('userChip').innerHTML = `<div class="user-avatar">⚡</div><span>${u.name}</span>
+    <button class="btn btn-danger btn-sm" onclick="App.logout()" style="margin-left:4px;padding:4px 8px;font-size:10px">Exit</button>`;
+}
+
+// ── TAB ───────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.page.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('tab-'+name)?.classList.add('active');
+  document.getElementById('t-'+name)?.classList.add('active');
+  document.getElementById('b-'+name)?.classList.add('active');
+  renderTab(name);
+  populateTeamDropdown();
+}
+
+function renderTab(name) {
+  if(name==='dashboard') renderDashboard();
+  else if(name==='users') renderUsers();
+  else if(name==='matches') renderMatches();
+  else if(name==='teams') renderTeams();
+  else if(name==='players') renderPlayersTab();
+  else if(name==='clips') renderClips();
+}
+
+// ── DASHBOARD ─────────────────────────────────
+function renderDashboard() {
+  const stats = [
+    {n:App.getUsers().length, l:'Users', i:'👥'},
+    {n:App.getMatches().length, l:'Matches', i:'🏏'},
+    {n:App.getTeams().length, l:'Teams', i:'🛡️'},
+    {n:App.getClips().length, l:'Clips', i:'🎙️'},
+  ];
+  document.getElementById('statsRow').innerHTML = stats.map(s=>`
+    <div class="stat-box"><div>${s.i}</div><div class="sn">${s.n}</div><div class="sl">${s.l}</div></div>`).join('');
+
+  const pending = App.getUsers().filter(u=>!u.approved);
+  document.getElementById('pendingList').innerHTML = pending.length ? pending.map(u=>`
+    <div class="user-item">
+      <div class="ui-avatar">${u.role==='organizer'?'🏟️':'🏏'}</div>
+      <div class="ui-info"><div class="ui-name">${u.name}</div><div class="ui-meta">@${u.username} · ${u.role}</div></div>
+      <div class="ui-actions">
+        <button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">✅ Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="delUser('${u.id}')">🗑</button>
+      </div>
+    </div>`).join('') : `<div class="empty"><span class="empty-icon">✅</span><p>کوئی pending request نہیں</p></div>`;
+
+  const live = App.getMatches().filter(m=>m.status==='live');
+  document.getElementById('liveList').innerHTML = live.length ? live.map(m=>`
+    <div class="user-item">
+      <div class="ui-avatar">🏏</div>
+      <div class="ui-info"><div class="ui-name">${m.team1} vs ${m.team2}</div><div class="ui-meta">${m.score?.runs1||0}/${m.score?.wkts1||0} · ${m.score?.overs||0} ov · ${m.venue||'Local'}</div></div>
+      <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+    </div>`).join('') : `<div class="empty"><span class="empty-icon">🏏</span><p>کوئی live match نہیں</p></div>`;
+}
+
+// ── USERS ─────────────────────────────────────
+function renderUsers() {
+  const users = App.getUsers();
+  const roleIcon = {admin:'⚡',organizer:'🏟️',team:'🏏',viewer:'👤'};
+  document.getElementById('usersList').innerHTML = users.map(u=>`
+    <div class="user-item">
+      <div class="ui-avatar">${roleIcon[u.role]||'👤'}</div>
+      <div class="ui-info">
+        <div class="ui-name">${u.name} ${!u.approved?`<span class="pending-badge">PENDING</span>`:''}</div>
+        <div class="ui-meta">@${u.username} · <span class="role-${u.role}">${u.role}</span>${u.teamName?' · '+u.teamName:''}</div>
+      </div>
+      <div class="ui-actions">
+        ${!u.approved?`<button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">✅</button>`:''}
+        ${u.id!=='admin_1'?`<button class="btn btn-danger btn-sm" onclick="delUser('${u.id}')">🗑</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function approveUser(id) { App.approveUser(id); renderDashboard(); renderUsers(); App.toast('User approve ہو گیا ✅'); }
+function delUser(id) { if(confirm('Delete this user?')){App.deleteUser(id);renderUsers();renderDashboard();App.toast('User delete ہو گیا','warn');} }
+
+// ── MATCHES ───────────────────────────────────
+function addMatch() {
+  const t1=document.getElementById('m-t1').value.trim(), t2=document.getElementById('m-t2').value.trim();
+  if(!t1||!t2){App.toast('دونوں teams کے نام لکھیں','error');return;}
+  const m={id:'m_'+Date.now(),team1:t1,team2:t2,date:document.getElementById('m-date').value,overs:document.getElementById('m-overs').value||20,venue:document.getElementById('m-venue').value,status:document.getElementById('m-status').value,score:{runs1:0,wkts1:0,runs2:null,wkts2:0,overs:'0.0'}};
+  App.saveMatch(m); renderMatches(); App.toast('Match add ہو گیا ✅');
+  ['m-t1','m-t2','m-venue'].forEach(id=>document.getElementById(id).value='');
+}
+
+function renderMatches() {
+  const statusBadge={live:'badge-red',upcoming:'badge-blue',completed:'badge-gray'};
+  document.getElementById('matchesList').innerHTML = App.getMatches().map(m=>`
+    <div class="user-item">
+      <div class="ui-avatar">🏏</div>
+      <div class="ui-info"><div class="ui-name">${m.team1} vs ${m.team2}</div><div class="ui-meta">${m.date||'TBD'} · ${m.venue||'Local'} · ${m.overs}ov</div></div>
+      <div class="ui-actions">
+        <span class="badge ${statusBadge[m.status]||'badge-gray'}" style="font-size:9px">${m.status}</span>
+        <button class="btn btn-danger btn-sm" onclick="delMatch('${m.id}')">🗑</button>
+      </div>
+    </div>`).join('') || `<div class="empty"><span class="empty-icon">🏏</span><p>کوئی match نہیں</p></div>`;
+}
+function delMatch(id){if(confirm('Delete?')){App.deleteMatch(id);renderMatches();App.toast('Match delete ہو گیا','warn');}}
+
+// ── TEAMS ─────────────────────────────────────
+function addTeam() {
+  const name=document.getElementById('tn-name').value.trim();
+  if(!name){App.toast('Team کا نام لکھیں','error');return;}
+  App.saveTeam({id:'t_'+Date.now(),name,captain:document.getElementById('tn-captain').value,ground:document.getElementById('tn-ground').value});
+  renderTeams();populateTeamDropdown();App.toast('Team add ہو گیا ✅');
+  ['tn-name','tn-captain','tn-ground'].forEach(id=>document.getElementById(id).value='');
+}
+function renderTeams() {
+  document.getElementById('teamsList').innerHTML = App.getTeams().map(t=>`
+    <div class="user-item">
+      <div class="ui-avatar">🛡️</div>
+      <div class="ui-info"><div class="ui-name">${t.name}</div><div class="ui-meta">Captain: ${t.captain||'TBD'} · ${t.ground||'No ground'}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="delTeam('${t.id}')">🗑</button>
+    </div>`).join('') || `<div class="empty"><span class="empty-icon">🛡️</span><p>کوئی team نہیں</p></div>`;
+}
+function delTeam(id){if(confirm('Delete?')){App.deleteTeam(id);renderTeams();App.toast('Team delete ہو گیا','warn');}}
+
+// ── PLAYERS ───────────────────────────────────
+function populateTeamDropdown() {
+  const sel = document.getElementById('pl-team');
+  if(!sel) return;
+  sel.innerHTML='<option value="">— Select Team —</option>'+App.getTeams().map(t=>`<option value="${t.name}">${t.name}</option>`).join('');
+}
+function addPlayer() {
+  const name=document.getElementById('pl-name').value.trim();
+  if(!name){App.toast('Player کا نام لکھیں','error');return;}
+  App.savePlayer({id:'p_'+Date.now(),name,team:document.getElementById('pl-team').value,role:document.getElementById('pl-role').value,stats:{runs:0,wickets:0,matches:0}});
+  renderPlayersTab();App.toast('Player add ہو گیا ✅');
+  document.getElementById('pl-name').value='';
+}
+function renderPlayersTab() {
+  document.getElementById('playersList').innerHTML = App.getPlayers().map(p=>`
+    <div class="user-item">
+      <div class="ui-avatar">🏏</div>
+      <div class="ui-info"><div class="ui-name">${p.name}</div><div class="ui-meta">${p.team||'No team'} · ${p.role}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="delPlayer('${p.id}')">🗑</button>
+    </div>`).join('') || `<div class="empty"><span class="empty-icon">👤</span><p>کوئی player نہیں</p></div>`;
+}
+function delPlayer(id){if(confirm('Delete?')){App.deletePlayer(id);renderPlayersTab();App.toast('Player delete ہو گیا','warn');}}
+
+// ── CLIPS ─────────────────────────────────────
+let selectedFile = null;
+function handleFile(input) {
+  if(input.files[0]){selectedFile=input.files[0];document.getElementById('fileName').textContent=input.files[0].name;}
+}
+function uploadClip() {
+  if(!selectedFile){App.toast('پہلے audio file منتخب کریں','error');return;}
+  const name=document.getElementById('cl-name').value.trim();
+  if(!name){App.toast('Clip کا نام لکھیں','error');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    App.addClip({id:'c_'+Date.now(),name,urdu:document.getElementById('cl-urdu').value,cat:document.getElementById('cl-cat').value,data:e.target.result,filename:selectedFile.name,size:(selectedFile.size/1024).toFixed(1)+' KB',date:new Date().toLocaleDateString()});
+    renderClips();App.toast(`"${name}" upload ہو گیا ✅`);
+    document.getElementById('cl-name').value='';document.getElementById('cl-urdu').value='';
+    document.getElementById('audioFile').value='';document.getElementById('fileName').textContent='Tap to choose MP3 / WAV';
+    selectedFile=null;
+  };
+  reader.readAsDataURL(selectedFile);
+}
+let playingAudio=null;
+function renderClips() {
+  const catEmoji={six:'💥',four:'🔥',wicket:'🎯',event:'📢',crowd:'👥',other:'🎵'};
+  document.getElementById('clipsList').innerHTML = App.getClips().map(c=>`
+    <div class="user-item">
+      <button onclick="playClip('${c.id}',this)" style="width:36px;height:36px;border-radius:50%;background:var(--g3);border:none;color:var(--g1);font-size:14px;cursor:pointer;flex-shrink:0" id="pb_${c.id}">▶</button>
+      <div class="ui-info">
+        <div class="ui-name">${catEmoji[c.cat]||'🎵'} ${c.name}</div>
+        <div class="ui-meta">${c.urdu||''} · ${c.cat} · ${c.size}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="delClip('${c.id}')">🗑</button>
+    </div>`).join('') || `<div class="empty"><span class="empty-icon">🎙️</span><p>کوئی clip نہیں</p></div>`;
+}
+function playClip(id,btn) {
+  if(playingAudio){playingAudio.pause();playingAudio=null;document.querySelectorAll('[id^=pb_]').forEach(b=>b.textContent='▶');}
+  const c=App.getClips().find(x=>x.id===id);if(!c)return;
+  const a=new Audio(c.data);a.onended=()=>{btn.textContent='▶';};a.play();
+  playingAudio=a;btn.textContent='⏸';
+}
+function delClip(id){if(confirm('Delete?')){App.deleteClip(id);renderClips();App.toast('Clip delete ہو گیا','warn');}}
+
+// ── INIT ──────────────────────────────────────
+renderDashboard();
+populateTeamDropdown();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
